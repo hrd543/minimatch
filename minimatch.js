@@ -325,13 +325,14 @@ function parse (pattern, isSub) {
   : '(?!\\.)'
   var self = this
 
-  function clearStateChar () {
+  function clearStateChar (next?) {
     if (stateChar) {
       // we had some state-tracking character
       // that wasn't consumed by this pass.
       switch (stateChar) {
         case '*':
-          re += star
+          // consecutive * are collapsed into one *
+          if (next !== '*') re += star
           hasMagic = true
         break
         case '?':
@@ -394,7 +395,7 @@ function parse (pattern, isSub) {
         // that there was something like ** or +? in there.
         // Handle the stateChar, then proceed with this one.
         self.debug('call clearStateChar %j', stateChar)
-        clearStateChar()
+        clearStateChar(c)
         stateChar = c
         // if extglob is disabled, then +(asdf|foo) isn't a thing.
         // just clear the statechar *now*, rather than even diving into
